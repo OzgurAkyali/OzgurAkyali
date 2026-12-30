@@ -22,6 +22,13 @@ jobs:
                   github_user_name: ${{ github.repository_owner }}
                   games: 'pacman'
 
+            - name: recolor to match the red cards
+              run: |
+                sudo chown -R "$USER" dist
+                sed -i -e 's/#0d1117/#140A0B/Ig' -e 's/#161b22/#24100F/Ig' -e 's/#0e4429/#5A0D12/Ig' -e 's/#006d32/#9A1218/Ig' -e 's/#26a641/#E1141A/Ig' -e 's/#39d353/#FF5A5E/Ig' -e 's/#8b949e/#A98F8B/Ig' -e 's/#ffffff/#A98F8B/Ig' dist/pacman-contribution-graph-dark.svg
+                sed -i -e 's/#ffffff/#FBF3EC/Ig' -e 's/#ebedf0/#F1E2DD/Ig' -e 's/#9be9a8/#F7C6BF/Ig' -e 's/#40c463/#F08A80/Ig' -e 's/#30a14e/#E1141A/Ig' -e 's/#216e39/#9A0B10/Ig' -e 's/#57606a/#7A5E5A/Ig' -e 's/#000000/#7A5E5A/Ig' dist/pacman-contribution-graph.svg
+                sed -i 's/<rect width="100%" height="100%"/<rect width="100%" height="100%" rx="14"/' dist/*.svg
+
             - name: push SVGs to the output branch
               uses: crazy-max/ghaction-github-pages@v3.1.0
               with:
