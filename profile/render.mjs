@@ -26,12 +26,12 @@ const anim = () => '';
 const pop = () => '';
 const fade = () => '';
 
-async function svg(file, w, h, bg, edge, body, text, defs = '', head = '') {
+async function svg(file, w, h, bg, edge, body, text, defs = '', head = '', slice = null) {
   const extra = head ? await face('B', bold, head) + await face('A', arch, head) : '';
   const data = (await subsetFont(font, text, { targetFormat: 'woff2' })).toString('base64');
   const out = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
 <style>${extra}@font-face{font-family:M;src:url(data:font/woff2;base64,${data}) format('woff2')}text{font-family:M,monospace}rect,circle{transform-box:fill-box;transform-origin:center}${css.join('')}</style>${defs}
-<rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="18" fill="${bg}" stroke="${edge}" stroke-width="2"/>${body}</svg>`;
+<rect x="${1 - (slice?.x || 0)}" y="${1 - (slice?.y || 0)}" width="${(slice ? 1280 : w) - 2}" height="${(slice?.H || h) - 2}" rx="18" fill="${bg}" stroke="${edge}" stroke-width="2"/>${body}</svg>`;
   fs.writeFileSync(here('../cards/' + file), out);
   css = [];
 }
@@ -126,31 +126,49 @@ for (const row of aboutRows) {
   row[3] = commit ? commit.sha.slice(0, 7) : '';
 }
 
+// The projects panel is cut into a header and one tile per project, so each tile can link to its repo.
+const HEAD = 84, ROW = 206, FOOT = 16;
+const rowCount = Math.ceil(projectList.length / 2);
+const panelH = HEAD + rowCount * ROW + FOOT;
+
 async function projects(mode) {
   const c = SQ[mode];
-  let b = `<rect class="${pop(10, 0.2)}" x="44" y="38" width="14" height="14" rx="3" fill="${c.sq[3]}"/>` + T(70, 52, 'projects', 22, c.text, 'style="font-family:B"') + T(188, 52, 'gh repo list', 18, c.dim);
-  let all = 'gh repo list';
-  for (const [i, p] of projectList.entries()) {
-    const title = clip(p.title || p.name, 32);
-    let lines = wrap(p.desc, 46).map(l => clip(l, 46));
-    if (lines.length > 2) lines = [lines[0], clip(lines[1] + '…', 46)];
-    b += `<g transform="translate(${32 + (i % 2) * 618} ${84 + Math.floor(i / 2) * 206})"><rect width="598" height="190" rx="14" fill="none" stroke="${c.edge}" stroke-width="2"/>`;
-    b += `<g class="${fade(10, 0.8)}">${T(28, 46, title, 28, c.text)}${lines.map((l, k) => T(28, 86 + k * 28, l, 19, c.dim)).join('')}</g>`;
-    b += `<g class="${fade(10, 1.3)}">${p.lang ? `<rect x="28" y="147" width="14" height="14" rx="3" fill="${c.sq[3]}"/>${T(50, 160, p.lang, 18, c.text)}` : ''}`;
-    let x = p.lang ? Math.max(136, 50 + p.lang.length * 11 + 20) : 28;
-    for (const t of p.tags) { const w = t.length * 10.2 + 24; if (x + w > 580) break; b += `<rect x="${x}" y="140" width="${w}" height="30" rx="6" fill="none" stroke="${c.edge}" stroke-width="2"/>` + T(x + 12, 161, t, 17, c.dim); x += w + 10; }
-    b += '</g></g>';
-    all += title + lines.join('') + p.lang + p.tags.join('');
+  const head = `<rect x="44" y="38" width="14" height="14" rx="3" fill="${c.sq[3]}"/>` + T(70, 52, 'projects', 22, c.text, 'style="font-family:B"') + T(188, 52, 'gh repo list', 18, c.dim);
+  await svg(`projects-head-${mode}.svg`, 1280, HEAD, c.card, c.edge, head, 'gh repo list', '', 'projects', { H: panelH });
+  for (let i = 0; i < rowCount * 2; i++) {
+    const p = projectList[i], row = Math.floor(i / 2), col = i % 2;
+    const h = ROW + (row === rowCount - 1 ? FOOT : 0);
+    let b = '', all = ' ';
+    if (p) {
+      const title = clip(p.title || p.name, 32);
+      let lines = wrap(p.desc, 46).map(l => clip(l, 46));
+      if (lines.length > 2) lines = [lines[0], clip(lines[1] + '…', 46)];
+      b += `<g transform="translate(${col ? 10 : 32} 0)"><rect width="598" height="190" rx="14" fill="none" stroke="${c.edge}" stroke-width="2"/>`;
+      b += T(28, 46, title, 28, c.text) + lines.map((l, k) => T(28, 86 + k * 28, l, 19, c.dim)).join('');
+      if (p.lang) b += `<rect x="28" y="147" width="14" height="14" rx="3" fill="${c.sq[3]}"/>` + T(50, 160, p.lang, 18, c.text);
+      let x = p.lang ? Math.max(136, 50 + p.lang.length * 11 + 20) : 28;
+      for (const t of p.tags) { const w = t.length * 10.2 + 24; if (x + w > 580) break; b += `<rect x="${x}" y="140" width="${w}" height="30" rx="6" fill="none" stroke="${c.edge}" stroke-width="2"/>` + T(x + 12, 161, t, 17, c.dim); x += w + 10; }
+      b += '</g>';
+      all += title + lines.join('') + p.lang + p.tags.join('');
+    }
+    await svg(`projects-${i}-${mode}.svg`, 640, h, c.card, c.edge, b, all, '', '', { x: col * 640, y: HEAD + row * ROW, H: panelH });
   }
-  const h = 84 + Math.ceil(projectList.length / 2) * 206 + 16;
-  await svg(`projects-${mode}.svg`, 1280, h, c.card, c.edge, b, all, '', 'projects');
 }
 
 fs.mkdirSync(here('../cards'), { recursive: true });
+// drop tiles left over from an earlier run
+for (const f of fs.readdirSync(here('../cards'))) if (/^projects.*\.svg$/.test(f)) fs.rmSync(here('../cards/' + f));
 for (const m of ['light', 'dark']) { await about(m); await stack(m); await projects(m); }
 
-const pic = (name, alt, width = '100%') => `<picture><source media="(prefers-color-scheme: dark)" srcset="cards/${name}-dark.svg"><img src="cards/${name}-light.svg" width="${width}" alt="${esc(alt)}"></picture>`;
+const pic = (name, alt, width = '100%', extra = '') => `<picture><source media="(prefers-color-scheme: dark)" srcset="cards/${name}-dark.svg"><img src="cards/${name}-light.svg" width="${width}"${extra} alt="${esc(alt)}"></picture>`;
 const raw = `https://raw.githubusercontent.com/${cfg.username}/${cfg.username}/output/pacman-contribution-graph`;
+const repoUrl = name => `https://github.com/${cfg.username}/${name}`;
+const tile = (i, alt) => pic(`projects-${i}`, alt, '50%', ' align="top"');
+const panel = `<a href="https://github.com/${cfg.username}?tab=repositories">${pic('projects-head', 'Projects', '100%', ' align="top"')}</a><br>` +
+  Array.from({ length: rowCount }, (_, r) => [0, 1].map(col => {
+    const i = r * 2 + col, p = projectList[i];
+    return p ? `<a href="${repoUrl(p.name)}">${tile(i, p.name + ' - ' + p.desc)}</a>` : tile(i, '');
+  }).join('')).join('<br>');
 fs.writeFileSync(here('../README.md'), `<picture>
   <source media="(prefers-color-scheme: dark)" srcset="${raw}-dark.svg">
   <img width="100%" alt="pacman contribution graph" src="${raw}.svg">
@@ -160,5 +178,5 @@ ${pic('about', 'About: ' + aboutRows.map(a => a[1]).join('; '))}
 
 ${pic('stack', 'Stack: ' + cfg.stack.map(s => s[0]).join(', '))}
 
-<a href="https://github.com/${cfg.username}?tab=repositories">${pic('projects', 'Projects: ' + projectList.map(p => p.name + ' - ' + p.desc).join('; '))}</a>
+<p>${panel}</p>
 `);
