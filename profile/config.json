@@ -1,0 +1,22 @@
+{
+  "username": "OzgurAkyali",
+  "maxProjects": 4,
+  "hide": [],
+  "maxAbout": 7,
+  "aboutSince": "2027-01-01",
+  "about": [
+    ["now", "study Mathematics & Computer Science at IKU"],
+    ["Dec 2026", "predict EuroLeague score margins with regression", "EuroLeague-EuroCup-Regresyon-Analizi"],
+    ["Jun 2026", "ship battery-monitor, a Windows tray app", "battery-monitor"],
+    ["Dec 2025", "build a tool that splits PDF pages in two", "pdf-page-splitter"],
+    ["Sep 2025", "simulate a coin toss that is not 50/50", "realistic-coin-toss-simulation"],
+    ["Sep 2024", "first repo: rock-paper-scissors", "rock-paper-scissors"]
+  ],
+  "stack": [["Python","siPython"],["MySQL","siMysql"],["C","siC"],["C++","siCplusplus"]],
+  "projects": [
+    {"name":"EuroLeague-EuroCup-Regresyon-Analizi","title":"euroleague-regression","desc":"Predicts EuroLeague and EuroCup score margins with regression models.","lang":"Python","tags":["regression","basketball"]},
+    {"name":"battery-monitor","desc":"Windows tray app with custom charge and discharge alerts.","lang":"Python","tags":["windows","tray app"]},
+    {"name":"pdf-page-splitter","desc":"Splits each PDF page into two halves, saved as separate pages.","lang":"Python","tags":["pdf","tool"]},
+    {"name":"realistic-coin-toss-simulation","title":"coin-toss-simulation","desc":"A coin toss with a biased landing probability instead of 50/50.","lang":"Python","tags":["simulation","probability"]}
+  ]
+}
