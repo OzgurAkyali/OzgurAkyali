@@ -29,7 +29,7 @@ const fade = () => '';
 async function svg(file, w, h, bg, edge, body, text, defs = '', head = '') {
   const extra = head ? await face('B', bold, head) + await face('A', arch, head) : '';
   const data = (await subsetFont(font, text, { targetFormat: 'woff2' })).toString('base64');
-  const out = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h + 20}" viewBox="0 0 ${w} ${h + 20}">
+  const out = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
 <style>${extra}@font-face{font-family:M;src:url(data:font/woff2;base64,${data}) format('woff2')}text{font-family:M,monospace}rect,circle{transform-box:fill-box;transform-origin:center}${css.join('')}</style>${defs}
 <rect x="1" y="1" width="${w - 2}" height="${h - 2}" rx="18" fill="${bg}" stroke="${edge}" stroke-width="2"/>${body}</svg>`;
   fs.writeFileSync(here('../cards/' + file), out);
